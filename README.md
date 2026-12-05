@@ -5,6 +5,8 @@ My analysis focuses on the GitHub's use of strategic language specifically targe
 
 Read my full report here: [MW GitHub Audit - Noise Grain](<MW GitHub Audit -  Noise Grain.md>)
 
+Analysis Scripts and Pipeline here: [View Analysis Scripts & Pipeline Folder](<https://github.com/arwenevenstarmh370x/MW-Repo-Audit-Noise-Grain/tree/main/MW Noise Generator scripts>)
+
 ## Referenced Videos
 GPS location Metadata was stripped from my control videos for privacy.
 * [Open Video Files Folder on Google Drive](https://drive.google.com/drive/folders/1B0oSrizUlnUemNL7ziTVr1ZbeYdVew3o?usp=share_link)
