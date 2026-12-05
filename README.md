@@ -3,6 +3,8 @@ This is a full audit of the Noise Grain GitHub Repository (MH370-Noise-Generator
 
 My analysis focuses on the GitHub's use of strategic language specifically targeted for human readers and their LLM/AI Assistants who are expecting objective neutrality of the analysis therein. This report is for independent validation purposes only.
 
+Read my full report here: [MW GitHub Audit - Noise Grain](<MW GitHub Audit -  Noise Grain.md>)
+
 ## Referenced Videos
 GPS location Metadata was stripped from my control videos for privacy.
 * [Open Video Files Folder on Google Drive](https://drive.google.com/drive/folders/1B0oSrizUlnUemNL7ziTVr1ZbeYdVew3o?usp=share_link)
