@@ -1,0 +1,211 @@
+# Technical Responses: MW Repo Nov 30 Audit
+
+This document provides my complete, code-verified technical responses to the claims made online by **Mick West (X: `@MickWest`)** and other online commenters following my November 30, 2026 audit (`MW GitHub Audit: Noise Grain`). It serves as a technical public record for this repository, separating what is verified in the source code from misleading online "gotcha" attempts aimed at dismissing or discrediting the scope of my audit and independent verification process.
+
+\[\[GDOCS-ALERT-IMPORTANT\]\] **Audit Scope & v1.1 Erratum:** My audit evaluated the **November 30, 2026** repository snapshot (`78d94c6`). Re-evaluating the two portrait iPhone `.mov` negative controls with `-noautorotate` (Addendum / Erratum v1.1) brings their `|r| >= 0.10` exceedance rates to `0.05%` (`iphone_control_720p30.mov`, residual SD `4.7604`) and `0.41%` (`iphone_control_4k24.mov`, residual SD `3.1997`); claims relying on the earlier `49.29%` and `91.03%` figures are withdrawn. The disputed UAV clip (`ShapuD290K0.mp4`, `1280×720`, `3,282` frames) carries **no rotation metadata** and is completely unaffected (`0.4178` residual SD; `0.01474` mean / `0.00697` median / `0.33342` max lag-32 XOR-1).
+
+## Contents
+
+1. [Verified Timeline & Moving Goalposts (Nov 30 Snapshot vs. Dec 5 Revisions)](#1-verified-timeline--moving-goalposts-nov-30-snapshot-vs-dec-5-revisions)  
+2. [Response to Online Criticism — The "You Just Have to Scramble the Video First" Claim](#2-response-to-online-criticism--the-you-just-have-to-scramble-the-video-first-claim)  
+3. [Response to Mick West (X: `@MickWest`) — Points 1–6](#3-response-to-mick-west-x-mickwest--points-16)  
+4. [Response to Online Criticism — External 44-Strip Matcher, 2016 Re-Encode & 21-Video Benchmark](#4-response-to-online-criticism--external-44-strip-matcher-2016-re-encode--21-video-benchmark)  
+5. [Response to Online Criticism — Re-Running `tools/test_other_video.py` on the Same Drone File](#5-response-to-online-criticism--re-running-toolstest_other_videopy-on-the-same-drone-file)
+
+---
+
+## 1\. Verified Timeline & Moving Goalposts (Nov 30 Snapshot vs. Dec 5 Revisions)
+
+A central fact omitted from the technical criticisms exchanged online is that the **`MH370-Noise-Generator-main` repository was heavily rewritten after my November 30 audit** while keeping its headline "synthetic video" verdict locked in place.
+
+A direct git diff between the **Nov 30 audited snapshot (`78d94c6`)** and the **Dec 5 latest commit (`045e0f2`)** confirms **13 commits, 39 files changed, `+5,623` insertions / `-373` deletions**:
+
+| File | Status on Dec 5 vs. Nov 30 | What Changed (Verified via `git diff 78d94c6..045e0f2`) |
+| :---- | :---- | :---- |
+| `tools/strip_swap.py` | **Added Dec 4 (`861be3e`, `+688`)** | Did not exist on Nov 30\. Added to *"answer an audit of the strip swap"* with ruler-sequence masks (`1, 3, 1, 7, 1, 3, 1, 15...`), portrait orientation handling (`frame_size()`, `--as-stored`), and `--read-as`. |
+| `tools/addgrain_noise.py` | **Modified Dec 5 (`ec37ad9`, `+3/-1`)** | **Line 100 was rewritten after my audit** (*"Correct the self-test comment that gave XOR 1 for every frame \+ 32"*; exact quote below). |
+| `tools/make_figures.py` | **Modified Dec 5 (`7e1ce1b`, `+210`)** | Added `swap_order.png` (*"The new order is not always 'neighbors swap'"*) and `strength.png`. |
+| `tools/run.sh`, `compare_expected.py`, `crosscheck_c.py` | **Modified Dec 4–5** | Added 3 `strip_swap` targets and hardcoded expected checks (`+43` lines in `compare_expected.py`). |
+| `aftereffects/drone_grain_test.jsx`, `drone_grain_clean.jsx` | **Added Dec 5 (`c8bcbe4`, `+1,676`)** | Added after my Nov 30 audit (`+821` and `+855` lines). |
+| `videos/` (`drone.mp4`, `satellite.mp4`, `satellite_2d.mp4`) | **Unchanged (`0` files)** | Byte-for-byte identical between Nov 30 and Dec 5\. |
+| `tools/common.py` | **Unchanged** | **Still lacks `-noautorotate` / portrait orientation detection.** |
+| `aftereffects/make_renders.jsx` | **Unchanged** | **Still states *"Not yet run in this form"*** (line 13). |
+
+### Literal Before-and-After Edit in `tools/addgrain_noise.py`
+
+- **Nov 30 (`tools/addgrain_noise.py`, line 100 — the version I audited):**
+
+```py
+# frame + 32: strip c shows strip c XOR 1 (bit 5 of x + 256)
+```
+
+- **Dec 5 (`tools/addgrain_noise.py`, lines 100–102 — rewritten *after* my audit):**
+
+```py
+# Frames 5 and 37 are in blocks 0 and 1 (frame >> 5), so their mask is 0 XOR 1 = 1: strip c shows strip c XOR 1
+# (bit 5 of x + 256). That holds for this pair, not for every pair of frames 32 apart. The mask of two frames is
+# (F1 >> 5) XOR (F2 >> 5), which is 1, 3, 1, 7, 1, 3, 1, 15, ... for the blocks in turn (docs/ALGORITHM.md).
+```
+
+- Likewise, the Nov 30 `tools/make_figures.py` (line 43\) literally labeled the 32-frame repeat diagram: `"the same noise picture 32 frames later: strip c now holds strip c XOR 1"`.
+
+\[\[GDOCS-ALERT-NOTE\]\] On November 30, Mick had already declared the internet video synthetic as settled fact based on code and figures that explicitly stated `strip c XOR 1`. If the November 30 code had already established a settled proof, it would not require continuous rolling rewrites—adding `tools/strip_swap.py`, rewriting `tools/addgrain_noise.py` line 100, updating `make_figures.py`, `run.sh`, `compare_expected.py`, and `crosscheck_c.py`, and patching in portrait orientation handling—in response to outside findings while keeping the exact same verbal verdict locked in from day one.
+
+---
+
+## 2\. Response to Online Criticism — The "You Just Have to Scramble the Video First" Claim
+
+### Claims Raised Online
+
+> - *"My findings are reproducible." — "They are. You just have to scramble the video first."*
+
+> - *"You don't need my internal scripts." — "True. We rebuilt them. That's how we found the bug. Three scripts named on page 14, used for every number in the audit. The only code she has published is Mick's."*
+
+> - *(A multi-step thread pointing out that the two portrait iPhone `.mov` clips carry a `-90°` rotation flag.)*
+
+### Response & Technical Clarification
+
+1. **The commenter's own Step 5 refutes the *"You just have to scramble the video first"* headline.**
+
+   - Step 5 explicitly states that `UAV-Captures Airliner and UFOs [ShapuD290K0].mp4` is `1280×720` with **no rotation flag** (*"so there is only one way to read it"*) and confirms my exact UAV measurements:  
+     - **Spatial High-Pass Residual Std (Full Clip, 3,282 frames):** `0.4178` luma units (`0.9361` in the first 300 frames).  
+     - **Unscaled Lag-32 XOR-1 Correlation (`c vs c^1`):** `0.01474` mean / `0.00697` median / `0.33342` max.  
+   - Calling my entire audit *"scrambled"* directly contradicts Step 5\. Step 5 proves the disputed UAV video was **never scrambled** and has zero stride ambiguity.  
+2. **Container display-matrix metadata on portrait `.mov` clips is documented in my v1.1 Erratum—it never affected the UAV audit.**
+
+   - Portrait iPhone `.mov` files store landscape pixel buffers (`1280×720` or `3840×2160`) tagged with a `-90°` display-matrix rotation flag in the container header. Re-evaluating both portrait iPhone controls with `-noautorotate` (Addendum / Erratum v1.1) yields:  
+     - `iphone_control_720p30.mov` (337 frames, `1280×720`): residual SD **`4.7604`**, mean `0.00225`, median `0.00115`, max `|r|` `0.10741`, exceedance (`|r| >= 0.10`) **`0.05%`** (`5,795` pairs).  
+     - `iphone_control_4k24.mov` (293 frames, `3840×2160`): residual SD **`3.1997`**, mean `0.00770`, median `0.00217`, max `|r|` `0.23067`, exceedance (`|r| >= 0.10`) **`0.41%`** (`15,399` pairs).  
+   - Claims relying on the earlier `49.29%` and `91.03%` exceedance rates on those two `.mov` controls are withdrawn. Even after fixing `-noautorotate`, the two unedited iPhone controls still show spatial high-pass residual SDs **`~8× to 11×` higher** (`3.1997` and `4.7604`) than the disputed `~0.88 Mbps` UAV clip (`0.4178`), confirming heavy H.264 compression loss—and not a single measurement on the UAV clip or finding in Part 1 of my audit changed.  
+3. **Mick's own shared decoder has the exact same portrait `.mov` blind spot.**
+
+   - In Mick's own shared helper module **`tools/common.py` (lines 64–98)**:  
+     - `probe(path)` (lines 64–67) queries `ffprobe -show_entries stream=width,height` (stored, unrotated dimensions).  
+     - `decode_yuv(path, count)` (lines 70–87) and `decode_gray(path, frames, crop)` (lines 90–98) call `ffmpeg -v error -i path ... -f rawvideo` **without `-noautorotate` and without checking display-matrix rotation**.  
+   - **Mick's own codebase (both Nov 30 and Dec 5\) breaks the exact same way on rotated portrait `.mov` files**, because his pipeline was engineered strictly around one fixed `1280×720` landscape clip rather than diverse real-world footage (portrait and landscape). Portrait handling (`frame_size()`, `--as-stored`) was only patched into `tools/strip_swap.py` on **Dec 4** (`861be3e`) *after* seeing my portrait iPhone controls.
+
+---
+
+## 3\. Response to Mick West (X: `@MickWest`) — Points 1–6
+
+### A. Points 1, 2 & Script Request
+
+> **Claims Raised:** Notes I ran `addgrain_noise.py --selftest`, confirms he gets the same UAV numbers (`+0.017` vs. `0.015`) with no rotation issue, and asks for `audit_compare.py`, `full_clip_check.py`, and `full_controls_check.py`.
+
+1. **My UAV baseline is uncontested:** Both Mick West and online commenters confirmed my UAV measurements and confirmed the UAV clip had zero rotation or stride ambiguity.  
+2. **Mick's own pipeline relies on ungenerated static files and an unverified AE script:**  
+   - `tools/run.sh` never generates `data/addgrain_default_filter.json`, `data/render_samples/addgrain_seed0_frames0-47.npz`, `data/render_samples/addgrain_seed7_frames0-15.npz`, `data/satellite_airliner_track.csv`, or `data/drone_palette_curve.csv`.  
+   - `aftereffects/make_renders.jsx` (line 13\) still states: ***"Not yet run in this form."***  
+   - `data/addgrain_default_filter.json` (line 1\) is a pre-fitted `(3, 3, 9, 9)` least-squares tensor derived from Mick's own After Effects 2026 render—never independently reproduced in the repository.  
+   - `tools/compare_expected.py` (lines 50–189) checks outputs only against his own hardcoded `docs/EXPECTED.md` tolerances, proving **code determinism**, not independent forensic truth.
+
+---
+
+### B. Points 3 & 4 (`c XOR 1` vs. Dec 4 `tools/strip_swap.py`)
+
+> **Claims Raised:** Says `c XOR 1` is only for every second block (admitting his own comment and figure showed only the first block), and points to `python3 tools/strip_swap.py` giving `+0.335 at 32 frames, against -0.006 and -0.003 at 31 and 33`.
+
+1. **The goalposts moved after my audit:** On Nov 30 (`78d94c6`), Mick's own `tools/addgrain_noise.py` (line 100\) and `tools/make_figures.py` (line 43\) stated `strip c XOR 1`. He did not add `tools/strip_swap.py` until Dec 4 (`861be3e`) and did not rewrite line 100 of `addgrain_noise.py` until Dec 5 (`ec37ad9`).  
+2. **His tweet cites controls that his own docstring calls *"poor controls alone"*:**  
+   - In `tools/strip_swap.py` (lines 14 & 216–225), each frame's residual subtracts the mean of the **8 frames before and 8 frames after** (`HALF = 8`, 16 neighbor frames total): `R(t) = I(t) - (1/16) * sum(I(t+k) for k in -8..8, k != 0)`.  
+   - Because each residual `R(t)` contains `-1/16` of its 16 neighboring frames, any frame pair separated by `32 ± Δ` (for `1 <= Δ <= 8`, i.e., lags **24 to 40** excluding 32\) inherits a negative correlation artifact from the inverted neighbor overlap.  
+   - His own docstring in `tools/strip_swap.py` (lines 42–47) explicitly states:  
+     > *"A distance that is 1 to 8 frames off the repeat (24 to 40, but for 32\) is a poor control: step 1 puts a sixteenth of each of a frame's 16 neighbor frames into its residual with a minus sign, so such a frame pair holds a little of the repeat upside down (about \-0.02 to \-0.03 in the drone video). At 31 and 33 frames the drone video reads near zero all the same, because a second small effect nearly cancels this one there, so these two are poor controls alone."*  
+   - Publicly citing `-0.006` and `-0.003` at lags 31 and 33 as clean baseline controls—when his own code comments warn they are compromised—contradicts his own documentation.  
+3. **`tools/strip_swap.py` still hardcodes five post-hoc parameters, upsamples 3×, and drops over half the video:**  
+   - `tools/strip_swap.py` (lines 30–32, 94–99, 228–244) hardcodes the `Cb` plane, `21.33` video-px width (`10.667` half-resolution `Cb` pixels linearly upsampled **3×** to 32 columns), `OFFSET = 36`, `KEY0 = 8`, and only frames **`0–1488` out of `3,282`**.  
+   - Its `--render` check validates only against his own bundled `data/render_samples/addgrain_seed0_frames0-47.npz`, not an independent Adobe After Effects render.
+
+---
+
+### C. Points 5 & 6 (H.264 `~0.88 Mbps` Compression Mechanics, Smoothing & Unmatched Controls)
+
+> **Claims Raised:** Notes upright iPhone controls give `0.05%` and `0.78%` instead of `49.29%` and `91.03%`, and says control values are the same across lags 31, 32, and 33\.
+
+1. **Addressed transparently in my v1.1 Erratum—while Mick's own `tools/common.py` still lacks `-noautorotate`:** Re-running both portrait iPhone controls with `-noautorotate` brings their `|r| >= 0.10` exceedance rates to **`0.05%`** (`iphone_control_720p30.mov`, residual SD `4.7604`) and **`0.41%`** (`iphone_control_4k24.mov`, residual SD `3.1997`), and claims relying on the earlier `49.29%` / `91.03%` figures are withdrawn. Real-world video comes in both portrait and landscape; Mick's own `tools/common.py` (lines 64–98) still has zero rotation detection even on Dec 5\.  
+2. **What `0.4178` spatial high-pass residual std establishes physically:**  
+   - The disputed UAV video (`ShapuD290K0.mp4`, `1280×720`, 24 fps, 3,282 frames) is encoded at **`~0.88 Mbps` H.264 (`yuv420p`)**—roughly 1/10th the bitrate of standard 720p mobile video (`~8.73 Mbps`) and 1/25th of 4K (`~22.55 Mbps`).  
+   - At `~0.88 Mbps`, H.264 DCT quantization discards high-frequency AC coefficients, collapsing the full-clip spatial high-pass luma residual std to **`0.4178` luma units** (`0.9361` in the first 300 frames)—**`~8× to 11×` lower** than my corrected unedited iPhone controls (`3.1997` and `4.7604`). Combined with static/low-motion sky stretches (where consecutive frame luma diff drops to `0.0000` and same-strip lag-32 correlation hits `0.99942`), fine pixel-level grain is wiped out and replaced by **macroblock smoothing, temporal prediction artifacts, and 4:2:0 chroma subsampling**.  
+3. **Heavy spatial smoothing & effective degrees-of-freedom collapse in Mick's drone scripts:**  
+   - Because fine luma grain is destroyed, Mick's drone scripts switch to the half-resolution **`Cb` chroma plane** (`640×360`), where the measured residual amplitude is only **`~0.17` gray levels** (`tools/test_other_video.py`, line 179).  
+   - `tools/clean_drone.py` (lines 50–52) blurs by `SIGMA = 4.0` Cb px (**8.0 video pixels**) and hardcodes manual frame-jump overrides (`JUMP = {1195: 80, 1196: -80}`); `tools/shared_noise.py` (line 67\) blurs by `PAIR_BLUR = 5.66` Cb px (**11.3 video pixels**), collapsing independent spatial degrees of freedom and inflating raw correlation magnitudes (`~0.805` vs. `0.123–0.167` in `drone_test.py`).  
+4. **Mick's own negative controls (`tools/test_other_video.py`) do not match `~0.88 Mbps` compression:**  
+   - `tools/test_other_video.py` (lines 248–252) re-encodes external control videos at **H.264 `-crf 12`** (near-lossless, high bitrate) rather than `~0.88 Mbps` (`0.4178` residual std).  
+   - Its `--plant` power check (`tools/test_other_video.py`, lines 27–31, 192–214) defaults to injecting floating-point grain **after decoding** (bypassing H.264 quantization altogether), while its own comments admit that encoding *before* decoding destroys **\~75%** of fresh grain even at CRF 12\.
+
+---
+
+## 4\. Response to Online Criticism — External 44-Strip Matcher, 2016 Re-Encode & 21-Video Benchmark
+
+### Claims Raised Online
+
+> - **Same SHA-256 & 2014 vs. 2016 timestamp:** Notes my drone video is byte-for-byte identical to Mick's (`f11499cc...`), saying Aug 2014 is the archived YouTube watch page while the archived video stream is YouTube's 2016 re-encode (captured in 2019).
+
+> - **Wrong columns & fixed `XOR 1`:** Faults my audit for testing 32-px decoded luma and fixed `XOR 1` instead of `21.33`\-px `Cb` columns with `((f+36)>>5) XOR ((f+68)>>5)`.
+
+> - **External 44-strip competition matcher (`66.1%` at lag 32 vs. `3.6%` at lag 31; H.264 control `3.55%` vs. `3.16%`):** Demands I run an external 44-strip competition scoring rule on my iPhone controls.
+
+> - **21 other videos & `--plant` (`test_other_video.py`):** Cites Mick's 21-video test and claims *"When he added the grain at the level measured in the drone clip, the correct offset ranked first in all 21."*
+
+> - **Full clip (3,282 frames) vs. `0–1488`:** Faults my audit for averaging all 3,282 frames instead of restricting to `0–1488`.
+
+> - **Issue 1 (6 hold starts) & prompt injection:** Notes that 6 hold starts were corrected after a GitHub issue and asks which `README.md` instruction changed a calculation.
+
+### Response & Technical Clarification
+
+1. **Confirming the 2016 YouTube re-encode (`f11499cc...`) *strengthens* my compression and provenance caveat.**
+
+   - Agreeing that the archived stream is a **2016 YouTube re-encode (`~0.88 Mbps` H.264, `0.4178` spatial high-pass luma residual std)** captured in 2019—not a 2014 original upload—directly confirms my point (PDF pp. 15, 22, 37): the upstream encoding and transcoding history prior to 2016/2019 is unverified, and lossy `~0.88 Mbps` re-encoding wiped out fine pixel-level luma grain, leaving a heavily smoothed file where low-frequency regions and segments can appear artificially similar.  
+2. **Testing `c XOR 1` was literally testing Mick's own Nov 30 code and figure.**
+
+   - As verified in the git history (`78d94c6` → `045e0f2`), on Nov 30 Mick's own `tools/addgrain_noise.py` (line 100\) stated `# frame + 32: strip c shows strip c XOR 1 (bit 5 of x + 256)`, and `tools/make_figures.py` (line 43\) labeled 32 frames later as `"strip c now holds strip c XOR 1"`.  
+   - Mick only rewrote that comment on **Dec 5** (`ec37ad9`) and only added `tools/strip_swap.py` on **Dec 4** (`861be3e`). Faulting my Nov 30 audit for testing the rule documented in the Nov 30 repo is retroactive goalpost-shifting.  
+3. **The external 44-strip competition matcher is outside the audited repo, cites a compromised lag-31 control, and omits bitrate and code.**
+
+   - The "all 44 strips compete" scoring rule was **not** in Mick's Nov 30 repo (and is not in Mick's Dec 5 repo either). Demanding that a Nov 30 cleanroom audit run an outside commenter's unpublished scoring rule is moving the goalposts.  
+   - Citing **lag 31 (`3.6%`)** as a contrast control ignores that Mick's own `tools/strip_swap.py` docstring (lines 42–47) explicitly warns that **lag 31 is a *"poor control alone"*** under `±8`\-frame temporal-mean subtraction due to `-1/16` neighbor leakage.  
+   - Claiming *"Ordinary footage encoded as H.264 scored 3.55% at lag 32"* without publishing the code, the bitrate of that H.264 control, or its spatial high-pass residual std fails to show whether it matched the UAV clip's `~0.88 Mbps` and `0.4178` residual std.  
+4. **The claim about Mick's 21-video `--plant` test omits the fatal flaw documented inside `tools/test_other_video.py`.**
+
+   - In **`tools/test_other_video.py` (lines 27–31, 179–181, 192–214, 248–252)**:  
+     - All 21 external control videos are encoded at **H.264 CRF 12** (high bitrate, preserving fine detail)—not matched to the UAV's `~0.88 Mbps` (`0.4178` residual std).  
+     - By default, `--plant` injects floating-point grain (`~0.17` Cb gray levels) **into the decoded frames *after* H.264 encoding**—completely bypassing lossy quantization.  
+     - The script's own comments (lines 29–31) explicitly admit that when grain is planted *before* encoding (`--plant-before-encoding`), **H.264 CRF 12 wipes out \~75% of fresh grain**—let alone `~0.88 Mbps` YouTube compression.  
+5. **Scanning all 3,282 frames is a feature of an unbiased audit, not an error.**
+
+   - Restricting analysis to frames `0–1488` drops more than half of the 3,282-frame clip (while still requiring manual `JUMP = {1195: 80, 1196: -80}` patches inside `0–1488`). Reporting full-clip continuity alongside the first-300-frame baseline (`0.9361`) prevents cherry-picking favorable stretches.  
+6. **The Issue 1 (`HOLDS`) and prompt-injection points misread my report.**
+
+   - Having to manually shift six `HOLDS` start indices after an issue (`satellite_test.py`, lines 37–40) confirms those intervals were hand-tuned post-hoc rather than derived blind.  
+   - My PDF (pp. 2, 5, 11–12, 36\) explicitly reported **0 hidden prompt-injection tags** and distinguished *hidden code/tags* from **rhetorical front-loading and self-referential bundle framing**—which steers human and LLM summaries before caveats appear (confirmed by `CHANGES.md` itself admitting an earlier rewrite had to be corrected for *"dropped qualifiers, a wrong count, causes that the sources do not state, \[and\] a test result stated as a general rule"*).
+
+---
+
+## 5\. Response to Online Criticism — Re-Running `tools/test_other_video.py` on the Same Drone File
+
+### Claims Raised Online
+
+> - *"Your report doesn't show 'no match' 'using his scripts.' Its negative result comes from a different strip-correlation test."*
+
+> - *"I ran the repository's actual detector on your exact drone file. It reproduced the published match: offset 36 scored 0.11647; the next-best candidate scored 0.03362. Neither tested iPhone frame showed a comparable standout match."*
+
+> - *"If you obtained a different result using his detector, publish the exact command, code version, and output. Until then, presenting your alternative test as a failed reproduction is misleading."*
+
+### Response & Technical Clarification
+
+My report never claimed that I ran `drone_test.py` or `test_other_video.py` and obtained a different arithmetic output. My audit explicitly documented its scope: I audited the **November 30, 2026** repository snapshot (`78d94c6`), ran `tools/addgrain_noise.py --selftest`, and performed an independent cleanroom check of the lag-32 strip-swap rule stated in Mick's own Nov 30 code (`tools/addgrain_noise.py` line 100\) and figure (`tools/make_figures.py` line 43), alongside a full structural review of the repository's data dependencies, framing, and methodology.
+
+Those exact numbers (`0.11647` at offset 36; `0.03362` next best) are the published output of `tools/test_other_video.py` (line 13: *"offset 36 at 0.116, next best 0.034"*) run on the byte-identical `drone.mp4` (`f11499cc...`). Running the repository's own script on the exact same video file confirms **code determinism**—that the script produces the same floating-point result on the same input. It does not independently establish that the video is synthetic, and it leaves the core methodological problems untouched:
+
+1. **The iPhone runs used mismatched high-bitrate CRF 12 encoding, not `~0.88 Mbps` compression.**
+
+   - `tools/test_other_video.py` (lines 248–252) re-encodes every external video at **H.264 `-crf 12`** (near-lossless, high bitrate). The disputed UAV clip is **`~0.88 Mbps` H.264 (`yuv420p`)**, whose full-clip spatial high-pass luma residual std is just **`0.4178`** (`0.9361` in the first 300 frames). Comparing high-bitrate CRF-12 iPhone frames against a heavily quantized `~0.88 Mbps` internet transcode is not a matched-compression control.  
+2. **Re-running `test_other_video.py` inherits every post-hoc, clip-specific choice in `drone_test.py`.**
+
+   - `test_other_video.py` calls `drone_test.py search` with hardcoded settings tailored to `drone.mp4` (`CROP = (81, 5, 478, 350)`, `2/3` scale, `Cb` chroma plane, `BAND = (0.6, 2.5)`, `sigma = 1.2`, restricted to frames `0–1488` out of `3,282`), while fitting 3 channel weights across 9 `(dx, dy)` shifts per candidate offset.  
+   - Its own `--plant` power check (`tools/test_other_video.py`, lines 27–31, 179–181, 192–214) defaults to injecting floating-point grain (`~0.17` Cb gray levels) *after* decoding—bypassing H.264 quantization—and admits in its comments that encoding before decoding destroys \~75% of fresh grain even at CRF 12\.  
+3. **Code determinism does not fix the unverified After Effects chain or the post-audit rewrites.**
+
+   - Even after 13 post-Nov 30 commits (`78d94c6` → `045e0f2`, `+5,623` / `-373` lines) that rewrote the `XOR 1` self-test comment (`ec37ad9`), added `tools/strip_swap.py` (`861be3e`), and added two new AE scripts (`c8bcbe4`), `aftereffects/make_renders.jsx` (line 13\) still states *"Not yet run in this form,"* `tools/common.py` (lines 64–98) still lacks portrait rotation handling, and `tools/run.sh` still depends on ungenerated static files in `data/`.
+
+Reproducing the arithmetic of Mick's own script on the same file does not refute an audit of the repository's methodology, compression mismatch, static self-referencing artifacts, or post-Nov 30 goalpost shifts.
