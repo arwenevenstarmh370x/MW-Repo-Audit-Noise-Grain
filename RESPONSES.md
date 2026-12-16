@@ -11,7 +11,7 @@ This document provides my complete, code-verified technical responses to the cla
 3. [Response to Mick West (X: `@MickWest`) — Points 1–6](#3-response-to-mick-west-x-mickwest--points-16)  
 4. [Response to Online Criticism — External 44-Strip Matcher, 2016 Re-Encode & 21-Video Benchmark](#4-response-to-online-criticism--external-44-strip-matcher-2016-re-encode--21-video-benchmark)  
 5. [Response to Online Criticism — Re-Running `tools/test_other_video.py` on the Same Drone File](#5-response-to-online-criticism--re-running-toolstest_other_videopy-on-the-same-drone-file)  
-6. [Response to i11umin8ed (x: @i11umin8ed) \- “Verified” Adobe code and matched outputs](#6.-claim-by-i11umin8ed-\(x:-@i11umin8ed\)---“verified”-adobe-code-and-matched-outputs:)
+6. [Response to claim by i11umin8ed (x: @i11umin8ed) \- “Verified” Adobe code and matched outputs](#6.-response-to-claim-by-i11umin8ed-\(x:-@i11umin8ed\)---“verified”-adobe-code-and-matched-outputs:)
 
 ---
 
@@ -213,7 +213,7 @@ Reproducing the arithmetic of Mick's own script on the same file does not refute
 
 &nbsp;
 
-## 6\. Claim by **i11umin8ed** (x: **`@`i11umin8ed**) \- “Verified” Adobe code and matched outputs: {#6.-claim-by-i11umin8ed-(x:-@i11umin8ed)---“verified”-adobe-code-and-matched-outputs:}
+## 6\. Response to claim by **i11umin8ed** (x: **`@`i11umin8ed**) \- “Verified” Adobe code and matched outputs: {#6.-response-to-claim-by-i11umin8ed-(x:-@i11umin8ed)---“verified”-adobe-code-and-matched-outputs:}
 
 ```
 You can't be serious. After frame 1488 there is a short cut to black, then it starts showing replays of first 1488 frames with slow motion, motion tracking, and close ups. The video in questions stops at 1488 and it is not unsubstantiated opinion, it is observable fact. After a statement like that, you have lost all credibility.
