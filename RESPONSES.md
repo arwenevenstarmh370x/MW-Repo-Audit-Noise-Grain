@@ -1,4 +1,4 @@
-# Technical Responses: MW Repo Nov 30 Audit
+# Technical Responses: MW Noise Grain Repo Nov 30 Audit
 
 This document provides my complete, code-verified technical responses to the claims made online by **Mick West (X: `@MickWest`)** and other online commenters following my November 30, 2026 audit (`MW GitHub Audit: Noise Grain`). It serves as a technical public record for this repository, separating what is verified in the source code from misleading online "gotcha" attempts aimed at dismissing or discrediting the scope of my audit and independent verification process.
 
@@ -7,10 +7,11 @@ This document provides my complete, code-verified technical responses to the cla
 ## Contents
 
 1. [Verified Timeline & Moving Goalposts (Nov 30 Snapshot vs. Dec 5 Revisions)](#1-verified-timeline--moving-goalposts-nov-30-snapshot-vs-dec-5-revisions)  
-2. [Response to Warren (X: `@HometownBuffett`) — The "You Just Have to Scramble the Video First" Claim](#2-response-to-warren-x-hometownbuffett--the-you-just-have-to-scramble-the-video-first-claim)  
-3. [Response to Mick West (X: `@MickWest`) — Points 1–6 & The "First 62 Seconds / LLM" Claim](#3-response-to-mick-west-x-mickwest--points-16--the-first-62-seconds--llm-claim)  
-4. [Response to Alex Boge (X: `@alexboge`) — External 44-Strip Matcher, 2016 Re-Encode & 21-Video Benchmark](#4-response-to-alex-boge-x-alexboge--external-44-strip-matcher-2016-re-encode--21-video-benchmark)  
-5. [Response to Tony Adams (X: `@adams_at_mh370`) — Re-Running `tools/test_other_video.py` on the Same Drone File](#5-response-to-tony-adams-x-adams_at_mh370--re-running-toolstest_other_videopy-on-the-same-drone-file)
+2. [Response to Online Criticism — The "You Just Have to Scramble the Video First" Claim](#2-response-to-online-criticism--the-you-just-have-to-scramble-the-video-first-claim)  
+3. [Response to Mick West (X: `@MickWest`) — Points 1–6](#3-response-to-mick-west-x-mickwest--points-16)  
+4. [Response to Online Criticism — External 44-Strip Matcher, 2016 Re-Encode & 21-Video Benchmark](#4-response-to-online-criticism--external-44-strip-matcher-2016-re-encode--21-video-benchmark)  
+5. [Response to Online Criticism — Re-Running `tools/test_other_video.py` on the Same Drone File](#5-response-to-online-criticism--re-running-toolstest_other_videopy-on-the-same-drone-file)  
+6. [Response to i11umin8ed (x: @i11umin8ed) \- “Verified” Adobe code and matched outputs](#6.-claim-by-i11umin8ed-\(x:-@i11umin8ed\)---“verified”-adobe-code-and-matched-outputs:)
 
 ---
 
@@ -53,19 +54,19 @@ A direct git diff between the **Nov 30 audited snapshot (`78d94c6`)** and the **
 
 ---
 
-## 2\. Response to Warren (X: `@HometownBuffett`) — The "You Just Have to Scramble the Video First" Claim
+## 2\. Response to Online Criticism — The "You Just Have to Scramble the Video First" Claim
 
-### Warren's Claims
+### Claims Raised Online
 
 > - *"My findings are reproducible." — "They are. You just have to scramble the video first."*
 
 > - *"You don't need my internal scripts." — "True. We rebuilt them. That's how we found the bug. Three scripts named on page 14, used for every number in the audit. The only code she has published is Mick's."*
 
-> - *(Steps 1–6 thread pointing out that the two portrait iPhone `.mov` clips carry a `-90°` rotation flag.)*
+> - *(A multi-step thread pointing out that the two portrait iPhone `.mov` clips carry a `-90°` rotation flag.)*
 
 ### Response & Technical Clarification
 
-1. **Warren's own Step 5 refutes his *"You just have to scramble the video first"* headline.**
+1. **The commenter's own Step 5 refutes the *"You just have to scramble the video first"* headline.**
 
    - Step 5 explicitly states that `UAV-Captures Airliner and UFOs [ShapuD290K0].mp4` is `1280×720` with **no rotation flag** (*"so there is only one way to read it"*) and confirms my exact UAV measurements:  
      - **Spatial High-Pass Residual Std (Full Clip, 3,282 frames):** `0.4178` luma units (`0.9361` in the first 300 frames).  
@@ -86,7 +87,7 @@ A direct git diff between the **Nov 30 audited snapshot (`78d94c6`)** and the **
 
 ---
 
-## 3\. Response to Mick West (X: `@MickWest`) — Points 1–6 & The "First 62 Seconds / LLM" Claim
+## 3\. Response to Mick West (X: `@MickWest`) — Points 1–6
 
 ### A. Points 1, 2 & Script Request
 
@@ -135,34 +136,9 @@ A direct git diff between the **Nov 30 audited snapshot (`78d94c6`)** and the **
 
 ---
 
-### D. The "First 62 Seconds / Few Knobs / Verify with an LLM" Claim
+## 4\. Response to Online Criticism — External 44-Strip Matcher, 2016 Re-Encode & 21-Video Benchmark
 
-> **Claims Raised:** Asserts that subtracting the AE noise from the first 62 seconds removes most of the noise, calls the noise *"very detailed (thousands of random values in each frame)"* with *"a few knobs"* that *"you cannot overfit,"* and states that this *"can be verified with a neutral agent like `@grok`."*
-
-LLMs are not neutral or independent forensic verifiers—especially when pointed directly at a front-loaded, self-contained repository where `compare_expected.py` only checks the author's own hardcoded numbers. Before claiming *"you cannot overfit this"* or asking an LLM to validate the repository as-is, several concrete facts from the video and from Mick's own code need to be addressed:
-
-1. **The UAV clip is `~0.88 Mbps` (`883 kbps` H.264, `yuv420p`) and mostly flat false-color sky.**  
-   - Its full-clip spatial high-pass luma residual SD is **`0.4178`**—roughly **`8× to 11×` lower** than unedited iPhone footage (`3.1997`–`4.7604`). Heavy lossy compression already averaged out pixel-level detail.  
-2. **This is not matching *"thousands of sharp pixel-level random values"*:**  
-   - `tools/clean_drone.py` (line 50\) blurs the grain by **`8` video pixels** (`SIGMA = 4.0` Cb px—since `Cb` is half-resolution in `yuv420p`, `SIGMA = 4.0` Cb px smears the noise across an 8-video-pixel blur, turning fine pixel grain into large soft blobs).  
-   - `tools/shared_noise.py` (line 67\) blurs by **`11.3` video pixels** (`PAIR_BLUR = 5.66` Cb px), and `tools/test_other_video.py` (line 179\) admits the signal being chased is only **`~0.17` Cb gray levels**.  
-   - In `tools/test_other_video.py` (lines 29–31), Mick's own comments admit that if that `~0.17`\-level grain is added **before** a single **H.264 CRF 12** encode, compression wipes out **\~75%** of it. If near-lossless CRF 12 already destroys three-quarters of a signal that small, testing negative controls and power checks at CRF 12 (and injecting `--plant` grain *after* decoding by default) does not model what happens in a heavily compressed `~0.88 Mbps` YouTube re-encode (`0.4178` residual SD).  
-3. **It is not just *"a few knobs"*—it includes manual frame-jump patches and dozens of fitted parameters:**  
-   - On frames `1195` and `1196`, the fixed grain rule failed to line up, so `tools/clean_drone.py` (lines 52 & 140–141) manually shifts the generated grain sideways by **`+160` video pixels on frame 1195** and **`-160` video pixels on frame 1196** (`JUMP = {1195: 80, 1196: -80}`) with no known cause.  
-   - On top of manual frame overrides, `tools/clean_drone.py` relies on a pre-baked `data/drone_palette_curve.csv` and fits **27 piecewise-linear channel parameters (9 palette bins × Y/U/V) plus per-frame scale factors** (lines 270–306)—and the Dec 5 `aftereffects/drone_grain_clean.jsx` fits **15 brightness-class channel gains**.  
-4. **Negative controls do not match the video's compression regime:**  
-   - `tools/test_other_video.py` (line 251\) encodes control videos at high-bitrate **H.264 CRF 12** instead of `~0.88 Mbps`, where H.264 macroblocking, temporal prediction, and 4:2:0 chroma subsampling dominate the residual.  
-5. **The in-AE scripts did not exist when the video was declared synthetic:**  
-   - `aftereffects/drone_grain_test.jsx` and `drone_grain_clean.jsx` were added on **Dec 5 (`c8bcbe4`)**—part of **13 post-Nov 30 commits (`+5,623` lines)**—while `aftereffects/make_renders.jsx` (line 13\) still states *"Not yet run in this form."*  
-   - Constantly rewriting the code every time a flaw in the core claim is exposed while keeping the same conclusion locked in is not pre-registered verification; the Nov 30 repository (`78d94c6`) does not prove synthetic origin on its own.  
-6. **Pointing an LLM at a self-contained repository tests code determinism, not independent proof:**  
-   - Sanitize the repository's self-referencing artifacts and run true apples-to-apples, matched-bitrate (`~0.88 Mbps`) comparisons before treating automated pass flags as settled proof.
-
----
-
-## 4\. Response to Alex Boge (X: `@alexboge`) — External 44-Strip Matcher, 2016 Re-Encode & 21-Video Benchmark
-
-### Alex Boge's Claims
+### Claims Raised Online
 
 > - **Same SHA-256 & 2014 vs. 2016 timestamp:** Notes my drone video is byte-for-byte identical to Mick's (`f11499cc...`), saying Aug 2014 is the archived YouTube watch page while the archived video stream is YouTube's 2016 re-encode (captured in 2019).
 
@@ -206,9 +182,9 @@ LLMs are not neutral or independent forensic verifiers—especially when pointed
 
 ---
 
-## 5\. Response to Tony Adams (X: `@adams_at_mh370`) — Re-Running `tools/test_other_video.py` on the Same Drone File
+## 5\. Response to Online Criticism — Re-Running `tools/test_other_video.py` on the Same Drone File
 
-### Tony Adams's Claims
+### Claims Raised Online
 
 > - *"Your report doesn't show 'no match' 'using his scripts.' Its negative result comes from a different strip-correlation test."*
 
@@ -234,3 +210,68 @@ Those exact numbers (`0.11647` at offset 36; `0.03362` next best) are the publis
    - Even after 13 post-Nov 30 commits (`78d94c6` → `045e0f2`, `+5,623` / `-373` lines) that rewrote the `XOR 1` self-test comment (`ec37ad9`), added `tools/strip_swap.py` (`861be3e`), and added two new AE scripts (`c8bcbe4`), `aftereffects/make_renders.jsx` (line 13\) still states *"Not yet run in this form,"* `tools/common.py` (lines 64–98) still lacks portrait rotation handling, and `tools/run.sh` still depends on ungenerated static files in `data/`.
 
 Reproducing the arithmetic of Mick's own script on the same file does not refute an audit of the repository's methodology, compression mismatch, static self-referencing artifacts, or post-Nov 30 goalpost shifts.
+
+&nbsp;
+
+## 6\. Claim by **i11umin8ed** (x: **`@`i11umin8ed**) \- “Verified” Adobe code and matched outputs: {#6.-claim-by-i11umin8ed-(x:-@i11umin8ed)---“verified”-adobe-code-and-matched-outputs:}
+
+```
+You can't be serious. After frame 1488 there is a short cut to black, then it starts showing replays of first 1488 frames with slow motion, motion tracking, and close ups. The video in questions stops at 1488 and it is not unsubstantiated opinion, it is observable fact. After a statement like that, you have lost all credibility.
+I have independently validated @MickWest's addgrain_nose.py script. I directly call routines in the AddGrain.aex plug-in from Adobe 2014 and 2027 and compare the output with Mick West's. The output is identical. 
+Thanks for playing.
+https://github.com/i11umin8ed/MW-AE-Noise-Grain-Audit
+```
+
+&nbsp;
+
+## Technical Response to **i11umin8ed**
+
+First of all, the README in this user’s repo exposes serious methodological limits, circularity, and gaps between "harness parity" and "forensic proof of video tampering."
+
+1. ### **I grant that routine-level PRNG/buffer comparison is technically possible, but I draw a sharp line between generator parity and forensic attribution on a video file:**
+
+* Even if `AddGrain.aex` matches `addgrain_noise.py` on uniform/Gaussian/rectangle outputs, **generator parity is not forensic proof of synthetic Add Grain in the video**.  
+* The README itself leaves out seed derivation from layer time/speed, leaves downstream rendering/compression to separate checks, and tests `addgrain_noise.py` from the same repo rather than providing an independent audit of the video's noise source or detector search space.  
+* My cleanroom baseline on the UAV video (**fixed lag-32 XOR-1 strip correlation `mean = 0.01474`, `median = 0.00697`, `max = 0.33342`**) measures the video stream directly without relying on reverse-engineered generator code.
+
+2. ### **The Disclaimer under the “Adobe's software” section in the repo’s README directly contradicts the Harness Description**
+
+* **"No disassembly" vs. locating internal routines and calling them directly:** The repo’s `README.md` says the harness resolves specific routine addresses inside `AddGrain.aex` (for both 2014 and 2027 builds), checks opening bytes in memory, maps fields in `aex_loader.c`, and directly invokes internal routines like `setSeed`, uniform/Gaussian generators, row fill, and `NoiseNode` / `ImageLib_ImageBuffer` methods while bypassing `DllMain`, CRT startup, and the After Effects host. Finding unexported internal functions and their calling/buffer layouts inside a proprietary binary requires reverse engineering/disassembly analysis of the binary—even if the repository itself doesn't check a disassembled dump into Git.  
+* **Shifting legal/license risk onto the user:** Saying *"This repository contains no Adobe code, no copy of the plug-in, and no disassembly... Adobe's licence terms restrict reverse engineering, so check them before you run or publish anything"* tries to keep the repo's hands clean while pointing users to extract `AddGrain.aex` from an installer/installation and run a harness targeting internal plug-in routines.  
+* **Trademark/affiliation boilerplate doesn't make the audit independent:** Disclaiming affiliation with Adobe or Mick West does not turn a test against `addgrain_noise.py` into independent forensic proof of synthetic grain insertion in `UAV-Captures Airliner and UFOs [ShapuD290K0].mp4` (`1280×720`, `3,282` frames), where the fixed lag-32 XOR-1 strip baseline remains near zero (`mean = 0.01474`, `median = 0.00697`, `max = 0.33342`).
+
+3. ### **Why Extraction Instructions Like `2404` Inside `Assets1_1.zip` Still Fail Forensic Standards**
+
+* **Nested extraction is not chain of custody:** Pulling an opaque numeric entry (`2404`) out of a nested `.zip` (`payloads/AdobeAfterEffects12AllTrial-290114002808/Assets1_1.zip`) and telling readers *"don't run the installer"* creates a manual multi-step chain where every intermediate file and extraction step must be independently hashed and verified.  
+* **Third-party plug-in risk and host mismatch:** After Effects supports third-party plug-ins, and running an extracted routine in a custom harness outside a full host render still leaves gaps regarding host state, color/bit-depth handling, and compression effects on real video.  
+* **More code from a partisan repo is not independent proof:** Adding another script or binary wrapper from a critic does not cure parameter-search risks, unverified provenance, or lack of pre-registered validation on the target video file.
+
+4. ### **What Pre-Registered Validation Requires in a Forensic Audit**
+
+* **Frozen parameters before testing:** Every parameter—such as strip width, lag, offset range, color/luma plane, bit-depth handling, and decision threshold—is fixed in advance and not tuned after inspecting candidate scores or switching between full-stream (`3,282` frames) and pre-replay (`0–1488`) slices.  
+* **Out-of-sample / withheld frames:** The detector or model is evaluated on frames or segments that were not used to fit weights, pick offsets, or select candidate patterns, avoiding look-ahead or post-hoc rationalization.  
+* **Matched negative controls:** The same frozen pipeline runs against genuine non-tampered controls (such as `-noautorotate` iPhone captures showing under `1%` exceedance) and re-compressed clips under identical encoding conditions to measure false-positive rates before claiming attribution.
+
+5. ### **Why Its Absence Matters on the Target Video File**
+
+* **Post-hoc tuning inflates apparent matches:** When parameters, offsets, or candidate selections are chosen or adjusted after seeing which settings score highest, a strong peak or `z`\-score can reflect search effort or overfitting rather than genuine synthetic grain insertion.  
+* **Fixed baseline vs. unvalidated attribution:** My fixed lag-32 XOR-1 strip baseline across all `3,282` UAV frames (`mean = 0.01474`, `median = 0.00697`, `max = 0.33342`, spatial high-pass residual SD `0.4178`) stays near zero without parameter tuning, whereas an attribution claim based on searched offsets, reverse-engineered generators, or unverified harnesses still lacks pre-registered, out-of-sample validation on the target video.
+
+6. ### **Why force-fitting still shows up when claiming a match on the video:&nbsp;**
+
+* Once you try to claim that a compressed video stream matches that generator—especially across frame offsets, slow-motion replays after frame `1488`, or sub-sampled/compressed strips—raw, un-tuned matching breaks down under compression, quantization, and timing shifts. That is where force-fitting maneuvers (offset sweeps, per-candidate shift/weight fitting, custom strip/mask choices, and post-hoc frame selection) are used to force a high score or `z`\-score where a fixed, un-tuned baseline (`mean = 0.01474` on fixed lag-32 XOR-1 strip correlation) stays near zero.  
+* **Tolerances and untested stages still mask mismatches:** Even inside the `README.md`, differences on Gaussian draws (`1.45 × 10⁻⁷`) and 152 rectangles (`3.8 × 10⁻⁷`) are accepted within floating-point tolerances, while layer-time/Random-Seed/Animation-Speed mapping and downstream render/compression stages are left outside the harness check.
+
+&nbsp;
+
+&nbsp;
+
+&nbsp;
+
+&nbsp;
+
+&nbsp;
+
+&nbsp;
+
+&nbsp;
