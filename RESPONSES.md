@@ -11,7 +11,8 @@ This document provides my complete, code-verified technical responses to the cla
 3. [Response to Mick West (X: `@MickWest`) — Points 1–6](#3-response-to-mick-west-x-mickwest--points-16)  
 4. [Response to Online Criticism — External 44-Strip Matcher, 2016 Re-Encode & 21-Video Benchmark](#4-response-to-online-criticism--external-44-strip-matcher-2016-re-encode--21-video-benchmark)  
 5. [Response to Online Criticism — Re-Running `tools/test_other_video.py` on the Same Drone File](#5-response-to-online-criticism--re-running-toolstest_other_videopy-on-the-same-drone-file)  
-6. [Response to claim by i11umin8ed (x: @i11umin8ed) - “Verified” Adobe code and matched outputs](#6-response-to-claim-by-i11umin8ed-x-i11umin8ed---verified-adobe-code-and-matched-outputs)
+6. [Response to claim A by i11umin8ed (x: @i11umin8ed) \- “Verified” Adobe code and matched outputs](#6.-response-to-claim-a-by-i11umin8ed-\(x:-@i11umin8ed\)---“verified”-adobe-code-and-matched-outputs)  
+7. [Response to claim B by i11umin8ed (x: @i11umin8ed) \- “flawed” understanding of Adobe Add Grain](#7.-response-to-claim-b-by-i11umin8ed-\(x:-@i11umin8ed\)---“flawed”-understanding-of-adobe-add-grain)
 
 ---
 
@@ -213,7 +214,7 @@ Reproducing the arithmetic of Mick's own script on the same file does not refute
 
 &nbsp;
 
-### 6\. Response to claim by i11umin8ed (x: @i11umin8ed) - “Verified” Adobe code and matched outputs
+## 6\. Response to claim A by i11umin8ed (x: @i11umin8ed) \- “Verified” Adobe code and matched outputs {#6.-response-to-claim-a-by-i11umin8ed-(x:-@i11umin8ed)---“verified”-adobe-code-and-matched-outputs}
 
 ```
 You can't be serious. After frame 1488 there is a short cut to black, then it starts showing replays of first 1488 frames with slow motion, motion tracking, and close ups. The video in questions stops at 1488 and it is not unsubstantiated opinion, it is observable fact. After a statement like that, you have lost all credibility.
@@ -264,14 +265,33 @@ First of all, the README in this user’s repo exposes serious methodological li
 
 &nbsp;
 
-&nbsp;
+## 7\. Response to claim B by i11umin8ed (x: @i11umin8ed) \- “flawed” understanding of Adobe Add Grain {#7.-response-to-claim-b-by-i11umin8ed-(x:-@i11umin8ed)---“flawed”-understanding-of-adobe-add-grain}
+
+```
+So you admit your test is invalid.For those having trouble following, 
+arwenevenstarr_'s analysis was based on a flawed understanding of Mick's /Adobe's add grain algorithm. Either they misread the code, or they placed too much faith in code comments which only cited a couple examples and was incomplete.
+Put simply, the algorithm makes noise 32 pixels at a time, row by row, restarting its random numbers for each section. That creates 32 pixel wide strips. Because of the way the code was written, the strips are repeated every 32 frames. However, the strips are in a different order each time. They are shuffled via the XOR operation. The problem is that 
+arwenevenstarr_'s audit assumes the order always changes by XOR 1 (neighboring strips swap). That's only true every second time. In between, the strips are shuffled with XOR 3, XOR 7, XOR 15, XOR 31 or XOR 63, depending on the frame number.
+On top of that, arwenevenstarr_ completely disregards the finding of how the grain was added. It was first added to a 1920 x 1080 layer, then scaled down to fit onto the main video at 1280 x 720. Since the algorithm generates noise every 32 pixels, when it was scaled down 66.6667% (2/3) to a 1280 wide layer, that made the strips 21.33 pixels wide. Yet, their tests were still looking for 32 pixel wide strips..."
+
+```
 
 &nbsp;
 
-&nbsp;
+## Technical Response to claim B by i11umin8ed:
 
-&nbsp;
+They are turning my admission that a **fixed** lag-32 (`XOR-1`) test doesn't cover every block `XOR` mask or a `21.33 px` (`2/3`\-scale) grid into a sweeping claim that your entire test is "invalid."
 
-&nbsp;
+### **Separating What Is True From Where They Overreach**
+
+* **What their algorithm/scaling story gets right (as a hypothesis):**  
+  * As noted in the `selftest()` comment of `tools/addgrain_noise.py`, block transitions across 32-frame windows produce varying `XOR` masks (`1, 3, 7, 15, ...`) rather than a universal `XOR 1` swap between adjacent strips on every transition.  
+  * If a grain layer were generated at a different resolution/scale and downscaled by `2/3` (`1920×1080` down to `1280×720`), a `32 px` strip in the source would map to `21.33 px` in frame coordinates.  
+* **Why "not testing every mask or a `21.33 px` downscale" ≠ "the baseline test is invalid":**  
+  * A fixed lag-32 (`XOR 1`) baseline across all `3,282` frames of `UAV-Captures Airliner and UFOs [ShapuD290K0].mp4` (`mean = 0.01474`, `median = 0.00697`, `max = 0.33342`, spatial high-pass residual SD `0.4178`) simply tests **that specific fixed strip-correlation hypothesis**—and shows no match under it.  
+  * Even more importantly, a `1920×1080` → `1280×720` (`2/3`) downscale plus `0.88 Mbps` H.264 compression is an **unproven rendering/scaling claim** on the UAV video, not an established ground truth. Searching across arbitrary `XOR` masks, scale factors (`2/3` or anything else), and strip widths *after* seeing data without pre-registration invites post-hoc force-fitting.  
+  * Meanwhile, the `-noautorotate` iPhone negative controls (`<1%` exceedance) remain a **concrete baseline anchor for my detector's behavior** on real camera material.  
+* **I refuse their "invalid" claim and overreach. My exact technical boundary remains.**  
+  * Pointing out that a fixed lag-32 (`XOR-1`) baseline doesn't cover every block `XOR` mask (`1, 3, 7, 15...`) or a hypothetical `21.33 px` (`2/3`\-scale) downscale doesn't make the baseline invalid—it just defines what that fixed test checks (`mean = 0.01474` across 3,282 frames). A 1920×1080 to 1280×720 scaling path is a claim to test with pre-registered parameters, not a reason to post-hoc tune scales or masks until a match appears.
 
 &nbsp;
