@@ -13,6 +13,7 @@ This document provides my complete, code-verified technical responses to the cla
 5. [Response to Online Criticism — Re-Running `tools/test_other_video.py` on the Same Drone File](#5-response-to-online-criticism--re-running-toolstest_other_videopy-on-the-same-drone-file)
 6. [Response to claim A by i11umin8ed (x: `@i11umin8ed`) - “Verified” Adobe code and matched outputs](#6-response-to-claim-a-by-i11umin8ed-x-i11umin8ed---verified-adobe-code-and-matched-outputs)
 7. [Response to claim B by i11umin8ed (x: `@i11umin8ed`) - “flawed” understanding of Adobe Add Grain](#7-response-to-claim-b-by-i11umin8ed-x-i11umin8ed---flawed-understanding-of-adobe-add-grain)
+8. [Response to claim C by i11umin8ed (x: `i11umin8ed`) - Post-hoc fitting test run](#8-response-to-claim-c-by-i11umin8ed-x-i11umin8ed---post-hoc-fitting-test-run)
 
 ---
 
@@ -288,3 +289,58 @@ They are turning my admission that a **fixed** lag-32 (`XOR-1`) test doesn't cov
   * Meanwhile, the `-noautorotate` iPhone negative controls (`<1%` exceedance) remain a **concrete baseline anchor for my detector's behavior** on real camera material.
 * **I refuse their "invalid" claim and overreach. My exact technical boundary remains.**
   * Pointing out that a fixed lag-32 (`XOR-1`) baseline doesn't cover every block `XOR` mask (`1, 3, 7, 15...`) or a hypothetical `21.33 px` (`2/3`-scale) downscale doesn't make the baseline invalid—it just defines what that fixed test checks (`mean = 0.01474` across 3,282 frames). A 1920×1080 to 1280×720 scaling path is a claim to test with pre-registered parameters, not a reason to post-hoc tune scales or masks until a match appears.
+ 
+
+
+
+
+## 8. Response to claim C by i11umin8ed (x: `i11umin8ed`) - Post-hoc fitting test run
+
+```
+You tuned your radio to 132.0, heard static, and announced there's no music, while the station broadcasts on 121.3. Leaving the dial fixed doesn't make it a better test. It just means you'll never hear the station.
+
+The number isn't invalid. The inference is. 0.01474 correctly measures "XOR 1 at every 32-frame gap, 32-px strips." But that isn't the claimed rule, so it can't count against the claim.
+
+And this isn't a multi-mask check. The rule gives exactly one mask per frame pair, computed from the frame numbers. Nothing is fitted or chosen. That rule is in Adobe's own 2014 plug-in, which I ran, so it can't have been fitted to this video. The strip width, Cb plane, frames 0–1488 and offset 36 were published on 28 November, before your audit.
+
+Pre-registration cuts both ways. Your XOR 1 came from a code comment, and your test has never been shown to detect Add Grain when it's present. Until it reads high on a clip known to contain Add Grain at 2/3 scale and about 0.88 Mbps, near zero can't distinguish "no grain" from "can't see the grain."
+
+So let's pre-register it now. Everything is frozen and public: the mask rule, 21.33-px strips, Cb, offset 36, frames 0–1488, control lags 16 and 48. Prediction: lag 32 stands clearly above both controls, and the rule's mask beats the other five. Add a positive control for both pipelines. We agree the pass mark before you run it, you use your own code and publish it, and if it fails I'll say so."
+
+```
+
+## Technical Response to claim C by i11umin8ed
+### Upfront Disclosure on Post-Hoc Fitting Rules and Clean-Room Boundaries
+
+I do not submit to or concede to the post-hoc parameter-fitting rules proposed by the repository/critic (such as selecting `21.33-px` strip widths in `1280`-luma units from a claimed `2/3` downscale, targeting the `Cb` plane, restricting to frames `0–1488` from offset `36`, or applying frame-pair `XOR` masks). I ran the check below using my own clean-room script strictly out of curiosity to see what the numbers actually look like—not as an acceptance of those adjustments as valid proof. I stand firm that shifting parameters post-hoc introduces unnecessary and egregious overfitting risks, and I keep all untrusted repository files isolated and unexecuted.
+
+### Latest Clean-Room Check (`21.33-px` Luma-Equivalent Strips on `Cb`, Frames `0–1488` / Evaluated From Offset `36`)
+
+Using my own script (`run_cb_2133_prereg_check.py`) on `UAV-Captures Airliner and UFOs [ShapuD290K0].mp4` (`1280×720` luma, `640×360` `Cb` chroma extracted for frames `0–1488`, evaluated from offset `36` across lags `16`, `32`, and `48`):
+
+* **Lag 16 (control):** `rule_mask` mean `0.7981` (median `0.8850`, max `0.9549`, `n = 1,453`); `xor1_only` mean `0.8495` (median `0.8966`, max `0.9549`, `n = 1,453`)
+* **Lag 32 (target):** `rule_mask` mean `0.7266` (median `0.8504`, max `0.9539`, `n = 1,453`); `xor1_only` mean `0.8330` (median `0.8773`, max `0.9541`, `n = 1,453`)
+* **Lag 48 (control):** `rule_mask` mean `0.6565` (median `0.7805`, max `0.9504`, `n = 1,441`); `xor1_only` mean `0.8145` (median `0.8678`, max `0.9509`, `n = 1,441`)
+
+### What These Results Confirm and Do Not Confirm
+
+* **What this run confirms:**
+  * Under this exact `21.33-px` `Cb` strip-correlation script on frames `36..1488`, lag `32` (`rule_mask` mean `0.7266`, median `0.8504`) does **not** stand above both controls—it falls below lag `16` (`mean = 0.7981`, median `0.8850`) and above lag `48` (`mean = 0.6565`, median `0.7805`).
+  * At lag `32`, `rule_mask` (`mean = 0.7266`, `median = 0.8504`) is **lower** than `xor1_only` (`mean = 0.8330`, `median = 0.8773`).
+  * Correlations across lags `16`, `32`, and `48` remain high (`~0.66` to `0.90` across means/medians) and decrease gradually with increasing frame lag, consistent with slow scene/background chroma persistence across frames rather than a clean, isolated synthetic grain spike at lag `32`.
+* **What this run does NOT confirm:**
+  * It does **not** confirm synthetic Adobe Add Grain insertion in `UAV-Captures Airliner and UFOs [ShapuD290K0].mp4` or support claiming the entire video is synthetic in origin.
+  * It does **not** validate unverified external binaries, harness runs, or `1920×1080` → `1280×720` (`2/3`-scale) downscaling claims inside my clean-room environment.
+  * It does **not** replace my primary baseline across all `3,282` frames under the fixed lag-32 `XOR 1` strip correlation test (`mean = 0.01474`, `median = 0.00697`, `max = 0.33342`, spatial high-pass residual SD `0.4178`) or the `-noautorotate` iPhone negative controls (`<1%` exceedance).
+
+
+## Why the Case for a "Strong Synthetic Noise Grain Pattern" Is Weak
+* **Narrow strip/parameter hooks vs. a whole-video claim:** Focusing on narrow strip widths (21.33 px in 1280 luma units from a claimed 2/3 downscale), specific Cb averages, or specific XOR strip transitions does not establish a strong, unmistakable noise signature across all 3,282 frames of UAV-Captures Airliner and UFOs [ShapuD290K0].mp4.
+* **My independent Cb run did not show the predicted lag-32 spike:** Across frames 36..1488 on the Cb plane, lag 32 (rule_mask mean 0.7266, median 0.8504) did not rise above lag 16 (mean = 0.7981, median 0.8850), and rule_mask at lag 32 (0.7266) came in below xor1_only (0.8330). Meanwhile, high correlations across all three lags (16, 32, 48) reflect gradual scene/chroma persistence rather than a clean synthetic grain signature.
+* **My earlier baseline & negative controls remain near zero:** Across all 3,282 frames under the fixed lag-32 XOR 1 strip correlation baseline (mean = 0.01474, median = 0.00697, max = 0.33342, spatial high-pass residual SD 0.4178), correlation stays near zero—in the same general non-alarm range as -noautorotate iPhone negative controls (<1% exceedance).
+* **Unverified binary/harness chain:** I kept *MW-AE-Noise-Grain-Audit-main/* non-executable and didn't run the unvetted extraction/harness code, their binary claims remains unverified, and generator parity on isolated routines is not the same thing as proving synthetic grain in a compressed video.
+  
+## Why "Entire Video Is Synthetic in Origin" Is a Huge Leap
+* Even if someone found a localized anomaly or specific strip behavior somewhere, claiming the entire video is synthetic in origin requires much more than a narrow strip argument:
+* A video can have real camera capture, compression artifacts, or localized edits without the entire recording being synthetic.
+* Heavy compression (0.88 Mbps H.264) and downscaling alter fine pixel structure, which makes over-interpreting fragile, narrow strip correlations—or tuning parameters post-hoc to chase a match—especially risky.
