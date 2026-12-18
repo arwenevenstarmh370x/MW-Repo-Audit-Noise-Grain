@@ -91,7 +91,7 @@ The "Weak Points" section quietly admits flaws that would normally invalidate a 
 
 * **Broken Provenance (Weak Point 8):** The drone test relies on a 2016 YouTube re-encode rather than the original 2014 upload, and never tests the August 2014 Vimeo encode.
 
-* **Coverage Collapse:** Over half of the drone video (frames `1489–3281`) is excluded, and the satellite model collapses after picture `203`.
+* **The satellite model collapses after picture `203`.
 
 ## 4\. Not Apples-to-Apples: Python Surrogates vs. C++ After Effects vs. Compressed 2014 Video
 
